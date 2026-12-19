@@ -5,7 +5,7 @@
 
 import {Play, X} from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {BouquetAudioEngine} from './audio/ambientEngine';
+import {type AudioSourceMode, BouquetAudioEngine} from './audio/ambientEngine';
 import {
   type ActivePopover,
   ControlBar,
@@ -202,9 +202,9 @@ export default function App() {
     complete: false,
   });
 
-  const [audioMode, setAudioMode] = useState<'ambient' | 'custom'>('ambient');
+  const [audioMode, setAudioMode] = useState<AudioSourceMode>('default');
   const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(0.55);
+  const [volume, setVolume] = useState(0.65);
   const [customTrackName, setCustomTrackName] = useState<string | null>(null);
 
   const [giftDraft, setGiftDraft] = useState<GiftDraft>({
@@ -576,6 +576,12 @@ export default function App() {
     },
     [showToast, wakeBar],
   );
+
+  const handleUseDefault = useCallback(() => {
+    wakeBar();
+    audioRef.current?.useDefault();
+    setAudioMode('default');
+  }, [wakeBar]);
 
   const handleUseAmbient = useCallback(() => {
     wakeBar();
@@ -1183,6 +1189,7 @@ export default function App() {
           onToggleMute={handleToggleMute}
           onVolumeChange={handleVolumeChange}
           onPickAudioFile={handlePickAudioFile}
+          onUseDefault={handleUseDefault}
           onUseAmbient={handleUseAmbient}
           onGiftDraftChange={setGiftDraft}
           onOpenMemories={() => {

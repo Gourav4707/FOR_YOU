@@ -14,6 +14,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {type CSSProperties, useMemo, useRef, useState} from 'react';
+import {type AudioSourceMode, DEFAULT_TRACK_NAME} from '../audio/ambientEngine';
 import {
   MOOD_THEMES,
   type MoodTheme,
@@ -39,7 +40,7 @@ interface ControlBarProps {
   paused: boolean;
   introProgress: number;
   introComplete: boolean;
-  audioMode: 'ambient' | 'custom';
+  audioMode: AudioSourceMode;
   muted: boolean;
   volume: number;
   customTrackName: string | null;
@@ -61,6 +62,7 @@ interface ControlBarProps {
   onToggleMute: () => void;
   onVolumeChange: (volume: number) => void;
   onPickAudioFile: (file: File) => void;
+  onUseDefault: () => void;
   onUseAmbient: () => void;
   onGiftDraftChange: (next: GiftDraft) => void;
   onOpenMemories: () => void;
@@ -96,6 +98,7 @@ export function ControlBar({
   onToggleMute,
   onVolumeChange,
   onPickAudioFile,
+  onUseDefault,
   onUseAmbient,
   onGiftDraftChange,
   onOpenMemories,
@@ -432,6 +435,21 @@ export function ControlBar({
           <div className="my-3.5 h-px bg-white/10" />
 
           <div className="space-y-2">
+            <button
+              type="button"
+              onClick={onUseDefault}
+              aria-pressed={audioMode === 'default'}
+              style={
+                audioMode === 'default'
+                  ? {borderColor: theme.accent, backgroundColor: theme.accentBg}
+                  : {borderColor: 'rgba(255,255,255,0.12)'}
+              }
+              className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 text-left text-xs transition-colors duration-150 hover:bg-white/8"
+            >
+              <span className="truncate font-medium">{DEFAULT_TRACK_NAME}</span>
+              {audioMode === 'default' && <Check className="h-3.5 w-3.5 shrink-0" style={{color: theme.accent}} />}
+            </button>
+
             <button
               type="button"
               onClick={onUseAmbient}

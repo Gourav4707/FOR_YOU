@@ -3,7 +3,11 @@
  * Runs 100% locally in the browser with no external media dependencies.
  */
 
-type AudioSourceMode = 'ambient' | 'custom';
+export type AudioSourceMode = 'default' | 'ambient' | 'custom';
+
+export const DEFAULT_TRACK_URL =
+  '/assets/aistudio/Ja_tebia_liubliu__lyrics__-_adruano_celentane__yes_yes___I_love_you__D3qFriz_zyk__c0663312.mp3';
+export const DEFAULT_TRACK_NAME = 'Ja tebia liubliu';
 
 // Warm romantic progression: Fmaj7 -> Dm9 -> Bbmaj7 -> C6
 const CHORDS: number[][] = [
@@ -19,18 +23,37 @@ export class BouquetAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private ambientGain: GainNode | null = null;
+  private defaultAudio: HTMLAudioElement | null = null;
   private customAudio: HTMLAudioElement | null = null;
   private customObjectUrl: string | null = null;
   private customTrackName: string | null = null;
   private chordTimer: number | null = null;
   private bellTimer: number | null = null;
   private chordIndex = 0;
-  private mode: AudioSourceMode = 'ambient';
-  private volume = 0.55;
+  private mode: AudioSourceMode = 'default';
+  private volume = 0.65;
   private muted = false;
   private started = false;
   private reverbNode: ConvolverNode | null = null;
   private padBus: BiquadFilterNode | null = null;
+
+  private ensureDefaultAudio(): HTMLAudioElement | null {
+    if (this.defaultAudio) return this.defaultAudio;
+    try {
+      const audio = new Audio(DEFAULT_TRACK_URL);
+      const isCompact =
+        Math.min(window.innerWidth || 800, window.innerHeight || 800) < 700 ||
+        (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+      audio.loop = true;
+      audio.preload = isCompact ? 'metadata' : 'auto';
+      audio.volume = this.muted ? 0 : this.volume;
+      audio.muted = this.muted;
+      this.defaultAudio = audio;
+      return audio;
+    } catch {
+      return null;
+    }
+  }
 
   private ensureContext(): AudioContext | null {
     if (this.ctx) return this.ctx;
@@ -185,6 +208,10 @@ export class BouquetAudioEngine {
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setTargetAtTime(this.mode === 'ambient' ? target : 0, now, 0.22);
     }
+    if (this.defaultAudio) {
+      this.defaultAudio.muted = this.muted;
+      this.defaultAudio.volume = Math.max(0, Math.min(1, target));
+    }
     if (this.customAudio) {
       this.customAudio.muted = this.muted;
       this.customAudio.volume = Math.max(0, Math.min(1, target));
@@ -193,12 +220,19 @@ export class BouquetAudioEngine {
 
   start() {
     try {
-      const ctx = this.ensureContext();
       this.started = true;
-      if (ctx && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-      if (this.mode === 'ambient') {
+      if (this.mode === 'default') {
+        const audio = this.ensureDefaultAudio();
+        if (audio) {
+          audio.muted = this.muted;
+          audio.volume = Math.max(0, Math.min(1, this.muted ? 0 : this.volume));
+          audio.play().catch(() => {});
+        }
+      } else if (this.mode === 'ambient') {
+        const ctx = this.ensureContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
         this.startAmbientLoops();
       } else if (this.customAudio) {
         this.customAudio.play().catch(() => {});
@@ -207,6 +241,21 @@ export class BouquetAudioEngine {
     } catch {
       // Audio playback blocked or unavailable on this device
     }
+  }
+
+  useDefault() {
+    this.mode = 'default';
+    this.stopAmbientLoops();
+    if (this.customAudio) {
+      this.customAudio.pause();
+    }
+    if (this.started) {
+      const audio = this.ensureDefaultAudio();
+      if (audio) {
+        audio.play().catch(() => {});
+      }
+    }
+    this.applyGain();
   }
 
   loadCustomFile(file: File): string {
@@ -221,6 +270,9 @@ export class BouquetAudioEngine {
     this.customTrackName = file.name.replace(/\.[^.]+$/, '');
     this.mode = 'custom';
     this.stopAmbientLoops();
+    if (this.defaultAudio) {
+      this.defaultAudio.pause();
+    }
     if (this.started) {
       audio.play().catch(() => {});
     }
@@ -230,6 +282,9 @@ export class BouquetAudioEngine {
 
   useAmbient() {
     this.mode = 'ambient';
+    if (this.defaultAudio) {
+      this.defaultAudio.pause();
+    }
     if (this.customAudio) {
       this.customAudio.pause();
     }
@@ -279,6 +334,11 @@ export class BouquetAudioEngine {
   dispose() {
     this.started = false;
     this.stopAmbientLoops();
+    if (this.defaultAudio) {
+      this.defaultAudio.pause();
+      this.defaultAudio.src = '';
+      this.defaultAudio = null;
+    }
     this.disposeCustom();
     if (this.ctx) {
       this.ctx.close().catch(() => {});
