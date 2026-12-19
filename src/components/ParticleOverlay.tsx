@@ -201,9 +201,9 @@ export function ParticleOverlay({enabled, paused, theme, quality}: ParticleOverl
     const computeScale = () => {
       const q = qualityRef.current;
       const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-      if (q === 'smooth') return 0.58;
-      if (q === 'high') return small ? 0.95 : 1.25;
-      return small ? 0.72 : 1.0;
+      if (q === 'smooth') return small ? 0.42 : 0.58;
+      if (q === 'high') return small ? 0.8 : 1.25;
+      return small ? 0.55 : 1.0;
     };
 
     const resize = () => {
@@ -211,7 +211,9 @@ export function ParticleOverlay({enabled, paused, theme, quality}: ParticleOverl
       height = window.innerHeight;
       const q = qualityRef.current;
       const rawDpr = window.devicePixelRatio || 1;
-      const dpr = q === 'smooth' ? 1 : Math.min(rawDpr, q === 'high' ? 2 : 1.5);
+      const small = Math.min(width, height) < 700;
+      const maxDpr = small ? 1.25 : q === 'high' ? 2 : 1.5;
+      const dpr = q === 'smooth' ? 1 : Math.min(rawDpr, maxDpr);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

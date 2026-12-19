@@ -141,7 +141,7 @@ export function ControlBar({
   };
 
   const iconBtnClass =
-    'flex h-10 w-9 sm:w-10 md:h-9 md:w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70';
+    'flex h-10 w-8 min-[380px]:w-9 sm:w-10 md:h-9 md:w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70';
 
   return (
     <div
@@ -169,7 +169,7 @@ export function ControlBar({
       <nav
         aria-label="Bouquet controls"
         style={panelStyle}
-        className="flex max-w-[calc(100vw-20px)] items-center gap-0.5 rounded-full border px-1.5 py-1 backdrop-blur-xl sm:gap-1 sm:px-2"
+        className="flex max-w-[calc(100vw-16px)] items-center gap-0.5 rounded-full border px-1 py-1 backdrop-blur-md min-[380px]:px-1.5 sm:gap-1 sm:px-2 md:backdrop-blur-xl"
       >
         <button
           type="button"
@@ -207,7 +207,7 @@ export function ControlBar({
           </div>
         )}
 
-        <div aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/14" />
+        <div aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-white/14 min-[380px]:block" />
 
         <button
           type="button"
@@ -264,7 +264,7 @@ export function ControlBar({
           <Gift className="h-4 w-4" />
         </button>
 
-        <div aria-hidden="true" className="mx-0.5 h-5 w-px bg-white/14" />
+        <div aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-white/14 min-[380px]:block" />
 
         <button
           type="button"
@@ -273,7 +273,7 @@ export function ControlBar({
           aria-label="Open flower memories"
           title="Flower memories"
           style={memoriesOpen ? {backgroundColor: theme.accentBg} : undefined}
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 sm:px-3 md:h-9"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 min-[380px]:gap-1.5 min-[380px]:px-2.5 sm:px-3 md:h-9"
         >
           <Images className="h-3.5 w-3.5" style={{color: theme.accent}} />
           <span className="hidden sm:inline">Memories</span>
@@ -286,7 +286,7 @@ export function ControlBar({
           aria-expanded={drawerOpen}
           aria-label="Open languages explorer"
           style={drawerOpen ? {backgroundColor: theme.accentBg} : undefined}
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 sm:px-3 md:h-9"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 min-[380px]:gap-1.5 min-[380px]:px-2.5 sm:px-3 md:h-9"
         >
           <BookOpen className="h-3.5 w-3.5" style={{color: theme.accent}} />
           <span className="hidden sm:inline">Languages</span>
@@ -300,7 +300,7 @@ export function ControlBar({
           role="dialog"
           aria-label="Mood themes and quality"
           style={panelStyle}
-          className="mt-2.5 w-[min(320px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-xl"
+          className="mt-2.5 w-[min(320px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
         >
           <p className="text-xs font-medium tracking-wide" style={{color: theme.textMuted}}>
             Mood theme
@@ -396,7 +396,7 @@ export function ControlBar({
           role="dialog"
           aria-label="Audio settings"
           style={panelStyle}
-          className="mt-2.5 w-[min(300px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-xl"
+          className="mt-2.5 w-[min(300px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-medium tracking-wide" style={{color: theme.textMuted}}>
@@ -475,7 +475,7 @@ export function ControlBar({
           role="dialog"
           aria-label="Share as a gift"
           style={panelStyle}
-          className="mt-2.5 w-[min(320px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-xl"
+          className="mt-2.5 w-[min(320px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
         >
           <p className="font-[var(--font-display)] text-xl leading-none font-semibold">
             Send as a gift

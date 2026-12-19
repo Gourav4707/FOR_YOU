@@ -76,7 +76,7 @@ export function MemoriesDrawer({
         aria-label="Flower memories"
         aria-hidden={!open}
         style={panelStyle}
-        className={`fixed right-0 bottom-0 left-0 z-30 flex h-[74dvh] max-h-[82dvh] w-full flex-col rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none md:top-0 md:left-auto md:h-full md:max-h-none md:w-full md:max-w-[380px] md:rounded-none md:border-t-0 md:border-l md:pb-0 ${
+        className={`fixed right-0 bottom-0 left-0 z-30 flex h-[74dvh] max-h-[82dvh] w-full flex-col rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-transform duration-300 ease-out motion-reduce:transition-none md:top-0 md:left-auto md:h-full md:max-h-none md:w-full md:max-w-[380px] md:rounded-none md:border-t-0 md:border-l md:pb-0 md:backdrop-blur-xl ${
           open
             ? 'pointer-events-auto translate-y-0 md:translate-x-0 md:translate-y-0'
             : 'pointer-events-none translate-y-full md:translate-x-full md:translate-y-0'

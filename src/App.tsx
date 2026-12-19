@@ -193,6 +193,7 @@ export default function App() {
   const [showGiftNote, setShowGiftNote] = useState(
     Boolean(initialShared.gift?.forName || initialShared.gift?.note),
   );
+  const [webglLost, setWebglLost] = useState(false);
 
   const [timeline, setTimeline] = useState<TimelineState>({
     paused: false,
@@ -361,7 +362,8 @@ export default function App() {
       const added: FlowerMemory[] = [];
       for (const file of imageFiles) {
         try {
-          const dataUrl = await resizePhotoFile(file, 640);
+          const maxPhotoSize = isTouchDevice ? 512 : 640;
+          const dataUrl = await resizePhotoFile(file, maxPhotoSize);
           const mem: FlowerMemory = {
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             dataUrl,
@@ -385,7 +387,7 @@ export default function App() {
           : `${added.length} photos nestled across the flowers.`,
       );
     },
-    [showToast],
+    [isTouchDevice, showToast],
   );
 
   const handleUpdateMemoryCaption = useCallback((id: string, caption: string) => {
@@ -644,9 +646,9 @@ export default function App() {
           ? prev
           : next,
       );
-    }, 220);
+    }, isTouchDevice ? 420 : 220);
     return () => window.clearInterval(id);
-  }, [getBridge, isPlaying]);
+  }, [getBridge, isPlaying, isTouchDevice]);
 
   const selectedIdRef = useRef<number | null>(selectedId);
   const drawerOpenRef = useRef(drawerOpen);
@@ -735,6 +737,9 @@ export default function App() {
         const detail = (e as CustomEvent<string>).detail;
         if (detail) showToast(detail);
       };
+
+      const onWebglLost = () => setWebglLost(true);
+      const onWebglRestored = () => setWebglLost(false);
 
       const onPointerMove = (e: PointerEvent) => {
         wakeBar();
@@ -830,6 +835,8 @@ export default function App() {
       win.addEventListener('bq-discover-ready', onReady);
       win.addEventListener('bq-begin', onBegin);
       win.addEventListener('bq-toast', onToast);
+      win.addEventListener('bq-webgl-lost', onWebglLost);
+      win.addEventListener('bq-webgl-restored', onWebglRestored);
       win.addEventListener('pointermove', onPointerMove, {passive: true});
       win.addEventListener('pointerleave', onPointerLeave, {passive: true});
       win.addEventListener('pointerdown', onPointerDown, {passive: true});
@@ -842,6 +849,8 @@ export default function App() {
         win?.removeEventListener('bq-discover-ready', onReady);
         win?.removeEventListener('bq-begin', onBegin);
         win?.removeEventListener('bq-toast', onToast);
+        win?.removeEventListener('bq-webgl-lost', onWebglLost);
+        win?.removeEventListener('bq-webgl-restored', onWebglRestored);
         win?.removeEventListener('pointermove', onPointerMove);
         win?.removeEventListener('pointerleave', onPointerLeave);
         win?.removeEventListener('pointerdown', onPointerDown);
@@ -1009,7 +1018,7 @@ export default function App() {
             borderColor: theme.accentBorder,
             color: theme.textPrimary,
           }}
-          className="fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[380px] -translate-x-1/2 rounded-xl border px-4 py-3 text-center backdrop-blur-xl md:bottom-auto md:top-[72px]"
+          className="fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[380px] -translate-x-1/2 rounded-xl border px-4 py-3 text-center backdrop-blur-md md:top-[72px] md:bottom-auto md:backdrop-blur-xl"
         >
           <button
             type="button"
@@ -1096,9 +1105,37 @@ export default function App() {
             borderColor: theme.accentBorder,
             color: theme.textPrimary,
           }}
-          className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-full border px-4 py-2 text-center text-xs font-medium backdrop-blur-xl md:bottom-6"
+          className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-full border px-4 py-2 text-center text-xs font-medium backdrop-blur-md md:bottom-6 md:backdrop-blur-xl"
         >
           {toast}
+        </div>
+      )}
+
+      {/* Graceful recovery overlay if mobile WebGL drops context or fails to initialize */}
+      {webglLost && (
+        <div
+          role="alert"
+          style={{
+            backgroundColor: theme.surface,
+            borderColor: theme.accentBorder,
+            color: theme.textPrimary,
+          }}
+          className="fixed inset-x-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-2xl border p-5 text-center backdrop-blur-md md:top-1/2 md:bottom-auto md:-translate-y-1/2"
+        >
+          <p className="font-[var(--font-display)] text-2xl font-semibold">
+            Display paused
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed" style={{color: theme.textMuted}}>
+            Your device freed graphics memory for this 3D scene. Tap below to restore the bouquet.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{backgroundColor: theme.accentBg, borderColor: theme.accentBorder}}
+            className="mt-4 h-11 cursor-pointer rounded-full border px-6 text-xs font-medium tracking-wider uppercase transition-opacity hover:opacity-90"
+          >
+            Reload bouquet
+          </button>
         </div>
       )}
 
@@ -1184,7 +1221,7 @@ export default function App() {
               borderColor: theme.accentBorder,
               color: theme.textPrimary,
             }}
-            className="fixed bottom-[calc(70px+env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border px-5 text-xs font-medium tracking-wide whitespace-nowrap backdrop-blur-xl transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 md:bottom-5 md:h-10"
+            className="fixed bottom-[calc(70px+env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border px-5 text-xs font-medium tracking-wide whitespace-nowrap backdrop-blur-md transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 md:bottom-5 md:h-10 md:backdrop-blur-xl"
           >
             <Play className="h-3.5 w-3.5" style={{color: theme.accent}} />
             <span>Go through memories</span>

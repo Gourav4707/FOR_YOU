@@ -57,7 +57,7 @@ export function SpotlightCard({
     <section
       aria-label={`Spotlighted language: ${entry.lang}`}
       style={cardStyle}
-      className={`fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[460px] -translate-x-1/2 rounded-xl border px-4 py-3.5 backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none sm:px-5 sm:py-4 md:bottom-4 ${
+      className={`fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[460px] -translate-x-1/2 rounded-xl border px-4 py-3.5 backdrop-blur-md transition-transform duration-200 ease-out motion-reduce:transition-none sm:px-5 sm:py-4 md:bottom-4 md:backdrop-blur-xl ${
         drawerOpen
           ? 'hidden md:block md:left-[calc(50%-190px)] md:max-w-[min(460px,calc(100%-412px))]'
           : 'block'

@@ -34,41 +34,49 @@ export class BouquetAudioEngine {
 
   private ensureContext(): AudioContext | null {
     if (this.ctx) return this.ctx;
-    const AudioCtx =
-      window.AudioContext || (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
-    if (!AudioCtx) return null;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
+      if (!AudioCtx) return null;
 
-    const ctx = new AudioCtx();
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
 
-    const ambient = ctx.createGain();
-    ambient.gain.value = 1;
-    ambient.connect(master);
+      const ambient = ctx.createGain();
+      ambient.gain.value = 1;
+      ambient.connect(master);
 
-    // Warm low-pass filter keeping pads velvety & intimate
-    const padBus = ctx.createBiquadFilter();
-    padBus.type = 'lowpass';
-    padBus.frequency.value = 680;
-    padBus.Q.value = 0.6;
-    padBus.connect(ambient);
+      // Warm low-pass filter keeping pads velvety & intimate
+      const padBus = ctx.createBiquadFilter();
+      padBus.type = 'lowpass';
+      padBus.frequency.value = 680;
+      padBus.Q.value = 0.6;
+      padBus.connect(ambient);
 
-    // Soft stereo algorithmic reverb tail
-    const reverb = ctx.createConvolver();
-    reverb.buffer = this.createImpulse(ctx, 4.2, 2.4);
-    const reverbGain = ctx.createGain();
-    reverbGain.gain.value = 0.55;
-    reverb.connect(reverbGain);
-    reverbGain.connect(ambient);
-    padBus.connect(reverb);
+      // Shorter reverb tail on mobile reduces main-thread setup jank when tapping Begin
+      const isCompact =
+        Math.min(window.innerWidth || 800, window.innerHeight || 800) < 700 ||
+        (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+      const reverb = ctx.createConvolver();
+      reverb.buffer = this.createImpulse(ctx, isCompact ? 2.0 : 4.2, isCompact ? 2.6 : 2.4);
+      const reverbGain = ctx.createGain();
+      reverbGain.gain.value = 0.52;
+      reverb.connect(reverbGain);
+      reverbGain.connect(ambient);
+      padBus.connect(reverb);
 
-    this.ctx = ctx;
-    this.masterGain = master;
-    this.ambientGain = ambient;
-    this.padBus = padBus;
-    this.reverbNode = reverb;
-    return ctx;
+      this.ctx = ctx;
+      this.masterGain = master;
+      this.ambientGain = ambient;
+      this.padBus = padBus;
+      this.reverbNode = reverb;
+      return ctx;
+    } catch {
+      return null;
+    }
   }
 
   private createImpulse(ctx: AudioContext, duration: number, decay: number): AudioBuffer {
@@ -184,17 +192,21 @@ export class BouquetAudioEngine {
   }
 
   start() {
-    const ctx = this.ensureContext();
-    this.started = true;
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    try {
+      const ctx = this.ensureContext();
+      this.started = true;
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      if (this.mode === 'ambient') {
+        this.startAmbientLoops();
+      } else if (this.customAudio) {
+        this.customAudio.play().catch(() => {});
+      }
+      this.applyGain();
+    } catch {
+      // Audio playback blocked or unavailable on this device
     }
-    if (this.mode === 'ambient') {
-      this.startAmbientLoops();
-    } else if (this.customAudio) {
-      this.customAudio.play().catch(() => {});
-    }
-    this.applyGain();
   }
 
   loadCustomFile(file: File): string {

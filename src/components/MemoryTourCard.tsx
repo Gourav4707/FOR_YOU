@@ -46,7 +46,7 @@ export function MemoryTourCard({
     <section
       aria-label={`Memory ${index + 1} of ${total}`}
       style={cardStyle}
-      className={`fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[440px] -translate-x-1/2 overflow-hidden rounded-2xl border backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none md:bottom-4 ${
+      className={`fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[440px] -translate-x-1/2 overflow-hidden rounded-2xl border backdrop-blur-md transition-transform duration-200 ease-out motion-reduce:transition-none md:bottom-4 md:backdrop-blur-xl ${
         drawerOpen
           ? 'hidden md:block md:left-[calc(50%-190px)] md:max-w-[min(440px,calc(100%-412px))]'
           : 'block'
