@@ -1,0 +1,6 @@
+{
+  "name": "The language of love",
+  "description": "An interactive 3D floral bouquet formed from \"I Love You\" text across over 100 languages and scripts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
