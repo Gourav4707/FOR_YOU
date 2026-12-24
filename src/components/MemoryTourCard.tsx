@@ -40,13 +40,14 @@ export function MemoryTourCard({
     backgroundColor: theme.surface,
     borderColor: theme.accentBorder,
     color: theme.textPrimary,
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.5)',
   };
 
   return (
     <section
       aria-label={`Memory ${index + 1} of ${total}`}
       style={cardStyle}
-      className={`fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[440px] -translate-x-1/2 overflow-hidden rounded-2xl border backdrop-blur-md transition-transform duration-200 ease-out motion-reduce:transition-none md:bottom-4 md:backdrop-blur-xl ${
+      className={`keepsake-popover fixed bottom-[calc(68px+env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-24px)] max-w-[440px] -translate-x-1/2 overflow-hidden rounded-2xl border backdrop-blur-md md:bottom-5 md:backdrop-blur-xl ${
         drawerOpen
           ? 'hidden md:block md:left-[calc(50%-190px)] md:max-w-[min(440px,calc(100%-412px))]'
           : 'block'

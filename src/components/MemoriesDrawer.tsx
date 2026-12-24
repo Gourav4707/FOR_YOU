@@ -48,6 +48,7 @@ export function MemoriesDrawer({
     backgroundColor: theme.surface,
     borderColor: theme.accentBorder,
     color: theme.textPrimary,
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.06), -12px 0 40px rgba(0, 0, 0, 0.45)',
   };
 
   return (

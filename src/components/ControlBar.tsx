@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   BookOpen,
   Check,
   Gift,
@@ -67,6 +68,7 @@ interface ControlBarProps {
   onGiftDraftChange: (next: GiftDraft) => void;
   onOpenMemories: () => void;
   onOpenLanguages: () => void;
+  onBackToGifts?: () => void;
 }
 
 export function ControlBar({
@@ -103,6 +105,7 @@ export function ControlBar({
   onGiftDraftChange,
   onOpenMemories,
   onOpenLanguages,
+  onBackToGifts,
 }: ControlBarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -137,6 +140,7 @@ export function ControlBar({
     backgroundColor: theme.surface,
     borderColor: theme.accentBorder,
     color: theme.textPrimary,
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 44px rgba(0, 0, 0, 0.45)',
   };
 
   const togglePopover = (target: Exclude<ActivePopover, null>) => {
@@ -172,8 +176,23 @@ export function ControlBar({
       <nav
         aria-label="Bouquet controls"
         style={panelStyle}
-        className="flex max-w-[calc(100vw-16px)] items-center gap-0.5 rounded-full border px-1 py-1 backdrop-blur-md min-[380px]:px-1.5 sm:gap-1 sm:px-2 md:backdrop-blur-xl"
+        className="flex max-w-[calc(100vw-max(16px,env(safe-area-inset-left)+env(safe-area-inset-right)))] items-center gap-0.5 rounded-full border px-1 py-1 backdrop-blur-md min-[380px]:px-1.5 sm:gap-1 sm:px-2 md:backdrop-blur-xl"
       >
+        {onBackToGifts && (
+          <>
+            <button
+              type="button"
+              onClick={onBackToGifts}
+              aria-label="Back to gifts"
+              title="All gifts"
+              className={iconBtnClass}
+            >
+              <ArrowLeft className="h-4 w-4" style={{color: theme.accent}} />
+            </button>
+            <div aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-white/14 min-[380px]:block" />
+          </>
+        )}
+
         <button
           type="button"
           onClick={onTogglePause}
@@ -204,8 +223,8 @@ export function ControlBar({
               value={introProgress}
               onChange={(e) => onSeek(Number(e.target.value))}
               aria-label="Scrub bloom timeline"
-              style={{accentColor: theme.accent}}
-              className="h-1 w-24 cursor-pointer appearance-none rounded-full bg-white/18 md:w-28"
+              style={{color: theme.accent}}
+              className="keepsake-slider w-24 md:w-28"
             />
           </div>
         )}
@@ -303,9 +322,9 @@ export function ControlBar({
           role="dialog"
           aria-label="Mood themes and quality"
           style={panelStyle}
-          className="mt-2.5 w-[min(320px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
+          className="keepsake-popover mt-2.5 max-h-[calc(100dvh-84px)] w-[min(320px,calc(100vw-24px))] overflow-y-auto rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
         >
-          <p className="text-xs font-medium tracking-wide" style={{color: theme.textMuted}}>
+          <p className="text-[10px] font-medium tracking-[0.22em] uppercase" style={{color: theme.textMuted}}>
             Mood theme
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
@@ -337,7 +356,7 @@ export function ControlBar({
 
           <div className="my-3.5 h-px bg-white/10" />
 
-          <p className="text-xs font-medium tracking-wide" style={{color: theme.textMuted}}>
+          <p className="text-[10px] font-medium tracking-[0.22em] uppercase" style={{color: theme.textMuted}}>
             Rendering quality
           </p>
           <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-white/6 p-1">
@@ -399,10 +418,10 @@ export function ControlBar({
           role="dialog"
           aria-label="Audio settings"
           style={panelStyle}
-          className="mt-2.5 w-[min(300px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
+          className="keepsake-popover mt-2.5 max-h-[calc(100dvh-84px)] w-[min(300px,calc(100vw-24px))] overflow-y-auto rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
         >
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-medium tracking-wide" style={{color: theme.textMuted}}>
+            <span className="text-[10px] font-medium tracking-[0.22em] uppercase" style={{color: theme.textMuted}}>
               Soundtrack
             </span>
             <button
@@ -424,8 +443,8 @@ export function ControlBar({
               value={muted ? 0 : volume}
               onChange={(e) => onVolumeChange(Number(e.target.value))}
               aria-label="Music volume"
-              style={{accentColor: theme.accent}}
-              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/18"
+              style={{color: theme.accent}}
+              className="keepsake-slider flex-1"
             />
             <span className="w-9 text-right text-xs tabular-nums opacity-80">
               {Math.round((muted ? 0 : volume) * 100)}%
@@ -493,7 +512,7 @@ export function ControlBar({
           role="dialog"
           aria-label="Share as a gift"
           style={panelStyle}
-          className="mt-2.5 w-[min(320px,calc(100vw-24px))] rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
+          className="keepsake-popover mt-2.5 max-h-[calc(100dvh-84px)] w-[min(320px,calc(100vw-24px))] overflow-y-auto rounded-2xl border p-4 backdrop-blur-md md:backdrop-blur-xl"
         >
           <p className="font-[var(--font-display)] text-xl leading-none font-semibold">
             Send as a gift

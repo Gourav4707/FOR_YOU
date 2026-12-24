@@ -49,6 +49,7 @@ export function LanguageDrawer({
     backgroundColor: theme.surface,
     borderColor: theme.accentBorder,
     color: theme.textPrimary,
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.06), -12px 0 40px rgba(0, 0, 0, 0.45)',
   };
 
   const filtered = useMemo(() => {
@@ -73,7 +74,7 @@ export function LanguageDrawer({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`fixed inset-0 z-20 bg-black/35 transition-opacity duration-200 motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-0 z-20 bg-black/40 transition-opacity duration-200 motion-reduce:transition-none md:hidden ${
           open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
@@ -95,7 +96,7 @@ export function LanguageDrawer({
 
         <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 pt-2.5 pb-3 md:px-5 md:pt-5 md:pb-4">
           <div className="min-w-0">
-            <h2 className="font-[var(--font-display)] text-[26px] leading-none font-semibold tracking-wide md:text-[28px]">
+            <h2 className="font-[var(--font-display)] text-[28px] leading-none font-semibold tracking-wide">
               Languages
             </h2>
             <p className="mt-1.5 text-xs tracking-wide tabular-nums md:mt-2" style={{color: theme.textMuted}}>
@@ -111,17 +112,18 @@ export function LanguageDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close languages panel"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 transition-colors duration-150 hover:border-white/45 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 md:h-10 md:w-10"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 transition-colors duration-150 hover:border-white/45 hover:bg-white/10 md:h-10 md:w-10"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-2.5 border-b border-[#ffaacd]/12 px-4 py-3 md:space-y-3 md:px-5 md:py-4">
+        <div className="space-y-2.5 border-b border-white/10 px-4 py-3 md:space-y-3 md:px-5 md:py-4">
           <div className="relative">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#e0b8c8]/60"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 opacity-55"
+              style={{color: theme.textMuted}}
             />
             <input
               type="search"
@@ -129,7 +131,8 @@ export function LanguageDrawer({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search language, phrase, or script"
               aria-label="Search languages"
-              className="h-11 w-full rounded-lg border border-[#ffaacd]/20 bg-[#1a0712]/75 pr-3 pl-10 text-base text-[#fff0f5] placeholder-[#d8a8bc]/55 transition-colors duration-150 focus:border-[#ffaacd]/55 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ffaacd]/40 md:h-10 md:text-sm"
+              style={{borderColor: theme.accentBorder, color: theme.textPrimary}}
+              className="h-11 w-full rounded-lg border bg-black/30 pr-3 pl-10 text-base placeholder-white/40 transition-colors duration-150 focus:border-white/50 focus:outline-none md:h-10 md:text-sm"
             />
           </div>
 
@@ -147,10 +150,13 @@ export function LanguageDrawer({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onRegionChange(item)}
-                  className={`min-h-[38px] shrink-0 cursor-pointer rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#ffaacd] md:h-8 md:min-h-0 ${
+                  style={
                     active
-                      ? 'bg-[#c8234a]/45 text-[#fff0f5]'
-                      : 'text-[#e0b8c8]/75 hover:bg-[#ff78b4]/10 hover:text-[#fff0f5]'
+                      ? {backgroundColor: theme.accentBg, color: theme.textPrimary}
+                      : {color: theme.textMuted}
+                  }
+                  className={`min-h-[38px] shrink-0 cursor-pointer rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 md:h-8 md:min-h-0 ${
+                    active ? '' : 'opacity-80 hover:bg-white/8 hover:opacity-100'
                   }`}
                 >
                   {item}
@@ -163,9 +169,14 @@ export function LanguageDrawer({
             <button
               type="button"
               onClick={onSurprise}
-              className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[#ffaacd]/28 bg-[#ff5096]/14 px-3.5 text-xs font-medium whitespace-nowrap text-[#ffe6ef] transition-colors duration-150 hover:border-[#ffaacd]/55 hover:bg-[#ff5096]/24 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffaacd] md:h-10"
+              style={{
+                borderColor: theme.accentBorder,
+                backgroundColor: theme.accentBg,
+                color: theme.textPrimary,
+              }}
+              className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-medium whitespace-nowrap transition-opacity duration-150 hover:opacity-90 md:h-10"
             >
-              <Shuffle className="h-3.5 w-3.5" />
+              <Shuffle className="h-3.5 w-3.5" style={{color: theme.accent}} />
               <span>Surprise me</span>
             </button>
 
@@ -174,7 +185,8 @@ export function LanguageDrawer({
                 <button
                   type="button"
                   onClick={onClearSelection}
-                  className="h-11 shrink-0 cursor-pointer px-2.5 text-xs font-medium whitespace-nowrap text-[#f2b8cf] underline decoration-[#ffaacd]/40 underline-offset-4 transition-colors duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffaacd] md:h-10"
+                  style={{color: theme.accentSoft}}
+                  className="h-11 shrink-0 cursor-pointer px-2.5 text-xs font-medium whitespace-nowrap underline decoration-white/30 underline-offset-4 transition-colors duration-150 hover:text-white md:h-10"
                 >
                   Show all
                 </button>
@@ -184,11 +196,16 @@ export function LanguageDrawer({
                   type="button"
                   onClick={onToggleHover}
                   aria-pressed={hoverEnabled}
-                  className={`inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffaacd] md:h-10 ${
+                  style={
                     hoverEnabled
-                      ? 'border-[#ffaacd]/35 bg-[#1f0815]/80 text-[#ffe6ef]'
-                      : 'border-[#ffaacd]/15 text-[#cfa3b6]/75 hover:text-[#ffe6ef]'
-                  }`}
+                      ? {
+                          borderColor: theme.accentBorder,
+                          backgroundColor: 'rgba(255,255,255,0.06)',
+                          color: theme.textPrimary,
+                        }
+                      : {borderColor: 'rgba(255,255,255,0.14)', color: theme.textMuted}
+                  }
+                  className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-150 hover:bg-white/10 md:h-10"
                 >
                   {hoverEnabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   <span>Hover peek</span>
@@ -201,10 +218,13 @@ export function LanguageDrawer({
         <div className="bouquet-scroll flex-1 overflow-y-auto px-2 py-1.5 md:py-2">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-12 text-center md:py-16">
-              <p className="font-[var(--font-display)] text-xl text-[#ffdce9]">
+              <p
+                className="font-[var(--font-display)] text-2xl"
+                style={{color: theme.textPrimary}}
+              >
                 No matching languages
               </p>
-              <p className="mt-1.5 text-xs text-[#d6a7bb]/75">
+              <p className="mt-1.5 text-xs" style={{color: theme.textMuted}}>
                 Try clearing your search or choosing another region.
               </p>
               <button
@@ -213,13 +233,14 @@ export function LanguageDrawer({
                   onSearchChange('');
                   onRegionChange('All');
                 }}
-                className="mt-4 h-11 cursor-pointer px-4 text-xs font-medium text-[#ffd3e3] underline decoration-[#ffaacd]/50 underline-offset-4 hover:text-white md:h-10"
+                style={{color: theme.accent}}
+                className="mt-4 h-11 cursor-pointer px-4 text-xs font-medium underline decoration-white/35 underline-offset-4 hover:text-white md:h-10"
               >
                 Reset filters
               </button>
             </div>
           ) : (
-            <ul role="list" className="divide-y divide-[#ffaacd]/10">
+            <ul role="list" className="divide-y divide-white/[0.08]">
               {filtered.map((entry) => {
                 const meta = getLanguageMeta(entry.lang);
                 const isSelected = selectedId === entry.id;
@@ -229,34 +250,43 @@ export function LanguageDrawer({
                       type="button"
                       onClick={() => onSelect(entry.id)}
                       aria-pressed={isSelected}
-                      className={`flex min-h-[58px] w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-3 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#ffaacd] ${
+                      style={
                         isSelected
-                          ? 'bg-[#c8234a]/28 text-white'
-                          : 'text-[#ffe6ef] hover:bg-[#ff78b4]/10 active:bg-[#ff78b4]/15'
+                          ? {backgroundColor: theme.accentBg, color: theme.textPrimary}
+                          : {color: theme.textPrimary}
+                      }
+                      className={`flex min-h-[58px] w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-3 text-left transition-colors duration-150 ${
+                        isSelected ? '' : 'hover:bg-white/[0.07] active:bg-white/[0.11]'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <p
                           dir={meta.rtl ? 'rtl' : 'ltr'}
-                          className={`truncate font-[var(--font-display)] text-[21px] leading-snug font-medium ${
-                            isSelected ? 'text-[#fff6f9]' : 'text-[#ffe8f0]'
-                          }`}
+                          className="truncate font-[var(--font-display)] text-[21px] leading-snug font-medium"
                         >
                           {entry.text}
                         </p>
-                        <p className="mt-0.5 truncate text-xs tracking-wide text-[#dfafc3]/80">
-                          <span className="font-medium text-[#f5d2df]">{entry.lang}</span>
-                          <span aria-hidden="true" className="mx-1.5 text-[#ffaacd]/35">
+                        <p
+                          className="mt-0.5 truncate text-xs tracking-wide opacity-80"
+                          style={{color: theme.textMuted}}
+                        >
+                          <span className="font-medium" style={{color: theme.textPrimary}}>
+                            {entry.lang}
+                          </span>
+                          <span aria-hidden="true" className="mx-1.5 opacity-45">
                             ·
                           </span>
                           <span>{meta.script}</span>
-                          <span aria-hidden="true" className="mx-1.5 text-[#ffaacd]/35">
+                          <span aria-hidden="true" className="mx-1.5 opacity-45">
                             ·
                           </span>
                           <span>{meta.region}</span>
                         </p>
                       </div>
-                      <span className="shrink-0 text-xs text-[#d6a3b7]/75 tabular-nums">
+                      <span
+                        className="shrink-0 text-xs tabular-nums opacity-70"
+                        style={{color: theme.textMuted}}
+                      >
                         {entry.count}
                       </span>
                     </button>
@@ -267,7 +297,10 @@ export function LanguageDrawer({
           )}
         </div>
 
-        <div className="hidden border-t border-[#ffaacd]/12 px-5 py-3 text-xs text-[#d9a9bd]/75 md:block">
+        <div
+          className="hidden border-t border-white/10 px-5 py-3 text-xs opacity-75 md:block"
+          style={{color: theme.textMuted}}
+        >
           Click any flower to spotlight its language · Esc clears
         </div>
       </aside>

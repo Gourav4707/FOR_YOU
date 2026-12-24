@@ -11,13 +11,15 @@ import {
   ControlBar,
   type GiftDraft,
 } from './components/ControlBar';
+import {GiftChooser} from './components/GiftChooser';
 import {LanguageDrawer} from './components/LanguageDrawer';
 import {
   MemoriesDrawer,
   type MemoryAssignment,
 } from './components/MemoriesDrawer';
 import {MemoryTourCard} from './components/MemoryTourCard';
-import {ParticleOverlay} from './components/ParticleOverlay';
+import {createStarTrailEmitter, ParticleOverlay} from './components/ParticleOverlay';
+import {PortraitGift} from './components/PortraitGift';
 import {SpotlightCard} from './components/SpotlightCard';
 import {
   type DiscoveredEntry,
@@ -103,8 +105,16 @@ const THEME_STORAGE_KEY = 'bouquet.theme';
 const QUALITY_STORAGE_KEY = 'bouquet.quality';
 const PARTICLES_STORAGE_KEY = 'bouquet.particles';
 
-function readInitialGift(): {gift: SharedGift | null; themeParam: ThemeId | null} {
-  if (typeof window === 'undefined') return {gift: null, themeParam: null};
+type ActiveGift = 'chooser' | 'bouquet' | 'portrait';
+
+function readInitialGift(): {
+  gift: SharedGift | null;
+  themeParam: ThemeId | null;
+  initialView: ActiveGift;
+} {
+  if (typeof window === 'undefined') {
+    return {gift: null, themeParam: null, initialView: 'chooser'};
+  }
   const params = new URLSearchParams(window.location.search);
   const forName = (params.get('for') ?? '').trim().slice(0, 40);
   const fromName = (params.get('from') ?? '').trim().slice(0, 40);
@@ -114,7 +124,21 @@ function readInitialGift(): {gift: SharedGift | null; themeParam: ThemeId | null
   const validThemes: ThemeId[] = ['crimson', 'blush', 'midnight', 'amethyst'];
   const themeParam = validThemes.includes(themeRaw as ThemeId) ? (themeRaw as ThemeId) : null;
   const gift = forName || fromName || note || langName ? {forName, fromName, note, langName} : null;
-  return {gift, themeParam};
+
+  const giftParam = params.get('gift');
+  let initialView: ActiveGift = 'chooser';
+  if (giftParam === 'portrait') {
+    initialView = 'portrait';
+  } else if (
+    giftParam === 'bouquet' ||
+    params.has('seek') ||
+    params.has('autostart') ||
+    params.has('only')
+  ) {
+    initialView = 'bouquet';
+  }
+
+  return {gift, themeParam, initialView};
 }
 
 export default function App() {
@@ -126,8 +150,10 @@ export default function App() {
   const idleTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const appliedInitialLangRef = useRef(false);
+  const starTrailRef = useRef(createStarTrailEmitter());
 
   const initialShared = useMemo(() => readInitialGift(), []);
+  const [activeGift, setActiveGift] = useState<ActiveGift>(initialShared.initialView);
 
   const [themeId, setThemeId] = useState<ThemeId>(() => {
     if (initialShared.themeParam) return initialShared.themeParam;
@@ -259,6 +285,33 @@ export default function App() {
     idleTimerRef.current = window.setTimeout(() => {
       setBarVisible(false);
     }, 4500);
+  }, []);
+
+  const handleOpenBouquet = useCallback(() => {
+    audioRef.current?.start();
+    setActiveGift('bouquet');
+    wakeBar();
+  }, [wakeBar]);
+
+  const handleOpenPortrait = useCallback(() => {
+    audioRef.current?.start();
+    setActiveGift('portrait');
+  }, []);
+
+  const handleBackToGifts = useCallback(() => {
+    setDrawerOpen(false);
+    setMemoriesOpen(false);
+    setActivePopover(null);
+    setHoverMatch(null);
+    setMemoryTourActive(false);
+    setMemoryTourPaused(false);
+    setActiveMemoryId(null);
+    setSelectedId(null);
+    setLocation(null);
+    setIsPlaying(false);
+    setWebglLost(false);
+    starTrailRef.current.clear();
+    setActiveGift('chooser');
   }, []);
 
   const syncFromBridge = useCallback(() => {
@@ -642,6 +695,7 @@ export default function App() {
   useEffect(() => {
     if (!isPlaying) return;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       const bridge = getBridge();
       if (!bridge) return;
       const next = bridge.getTimeline();
@@ -700,6 +754,7 @@ export default function App() {
 
   // Attach bridge sync, ambient start, pointer discovery, auto-hide wake, and keyboard shortcuts
   useEffect(() => {
+    if (activeGift !== 'bouquet') return;
     const iframe = iframeRef.current;
     if (!iframe) return;
 
@@ -886,7 +941,7 @@ export default function App() {
       if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
-  }, [clearSpotlight, getBridge, handleToggleMute, handleTogglePause, showToast, stopMemoryTour, syncFromBridge, wakeBar]);
+  }, [activeGift, clearSpotlight, getBridge, handleToggleMute, handleTogglePause, showToast, stopMemoryTour, syncFromBridge, wakeBar]);
 
   useEffect(() => {
     if (!hoverEnabled) setHoverMatch(null);
@@ -933,8 +988,10 @@ export default function App() {
   }, [clearSpotlight, handleReplay, handleToggleMute, handleTogglePause, isPlaying, stopMemoryTour, wakeBar]);
 
   useEffect(() => {
-    iframeRef.current?.focus();
-  }, []);
+    if (activeGift === 'bouquet') {
+      iframeRef.current?.focus();
+    }
+  }, [activeGift]);
 
   const selectedEntry = selectedId !== null ? entries[selectedId] ?? null : null;
   const activeMemoryIndex = activeMemoryId ? memories.findIndex((m) => m.id === activeMemoryId) : -1;
@@ -962,24 +1019,58 @@ export default function App() {
 
   return (
     <main className="relative h-[100dvh] w-screen overflow-hidden bg-[#050206]">
-      <iframe
-        ref={iframeRef}
-        src={src}
-        title="The language of love"
-        allow="autoplay; fullscreen"
-        className="block h-full w-full border-0"
-      />
+      {/* Opening two-gift welcome screen (instant load, zero WebGL overhead until Gift I is chosen) */}
+      {activeGift === 'chooser' && (
+        <GiftChooser
+          theme={theme}
+          forName={initialShared.gift?.forName}
+          fromName={initialShared.gift?.fromName}
+          note={initialShared.gift?.note}
+          onSelectBouquet={handleOpenBouquet}
+          onSelectPortrait={handleOpenPortrait}
+          onThemeChange={(nextId) => setThemeId(nextId)}
+        />
+      )}
+
+      {/* Gift II — Animated typographic portrait formed from 117 languages */}
+      {activeGift === 'portrait' && (
+        <PortraitGift
+          theme={theme}
+          muted={muted}
+          volume={volume}
+          particlesEnabled={particlesEnabled}
+          starTrailRef={starTrailRef}
+          onBackToGifts={handleBackToGifts}
+          onThemeChange={(nextId) => setThemeId(nextId)}
+          onToggleParticles={() => setParticlesEnabled((v) => !v)}
+          onToggleMute={handleToggleMute}
+          onVolumeChange={handleVolumeChange}
+          onToast={showToast}
+        />
+      )}
+
+      {/* Gift I — Interactive 3D floral bouquet */}
+      {activeGift === 'bouquet' && (
+        <iframe
+          ref={iframeRef}
+          src={src}
+          title="The language of love"
+          allow="autoplay; fullscreen"
+          className="block h-full w-full border-0"
+        />
+      )}
 
       {/* Toggleable floating sparkle and velvet petal overlay scaled by active mood theme */}
       <ParticleOverlay
         enabled={particlesEnabled}
-        paused={isPlaying && timeline.paused}
+        paused={activeGift === 'bouquet' && isPlaying && timeline.paused}
         theme={theme}
         quality={quality}
+        starTrailRef={starTrailRef}
       />
 
-      {/* Quiet gift dedication displayed cleanly on the opening screen when opened via a gift link */}
-      {!isPlaying && hasGiftDedication && initialShared.gift && (
+      {/* Quiet gift dedication displayed cleanly on the bouquet opening screen when opened via a gift link */}
+      {activeGift === 'bouquet' && !isPlaying && hasGiftDedication && initialShared.gift && (
         <div className="pointer-events-none fixed inset-x-0 top-[18vh] z-20 flex flex-col items-center px-6 text-center">
           {initialShared.gift.forName && (
             <p
@@ -1012,7 +1103,8 @@ export default function App() {
       )}
 
       {/* Dismissible keepsake note card after entering a gifted bouquet */}
-      {isPlaying &&
+      {activeGift === 'bouquet' &&
+        isPlaying &&
         showGiftNote &&
         hasGiftDedication &&
         initialShared.gift &&
@@ -1071,8 +1163,9 @@ export default function App() {
               backgroundColor: theme.surface,
               borderColor: theme.accentBorder,
               color: theme.textPrimary,
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.45)',
             }}
-            className="pointer-events-none fixed top-0 left-0 z-20 max-w-[270px] rounded-lg border px-3.5 py-2.5 backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none"
+            className="pointer-events-none fixed top-0 left-0 z-20 max-w-[270px] rounded-xl border px-3.5 py-2.5 backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none"
           >
             <p
               dir={hoverMeta.rtl ? 'rtl' : 'ltr'}
@@ -1110,8 +1203,9 @@ export default function App() {
             backgroundColor: theme.surface,
             borderColor: theme.accentBorder,
             color: theme.textPrimary,
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 34px rgba(0, 0, 0, 0.45)',
           }}
-          className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-full border px-4 py-2 text-center text-xs font-medium backdrop-blur-md md:bottom-6 md:backdrop-blur-xl"
+          className="keepsake-fade fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-full border px-4 py-2 text-center text-xs font-medium backdrop-blur-md md:bottom-6 md:backdrop-blur-xl"
         >
           {toast}
         </div>
@@ -1125,8 +1219,9 @@ export default function App() {
             backgroundColor: theme.surface,
             borderColor: theme.accentBorder,
             color: theme.textPrimary,
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px rgba(0, 0, 0, 0.55)',
           }}
-          className="fixed inset-x-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-2xl border p-5 text-center backdrop-blur-md md:top-1/2 md:bottom-auto md:-translate-y-1/2"
+          className="keepsake-popover fixed inset-x-4 bottom-[max(20px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm rounded-2xl border p-5 text-center backdrop-blur-md md:top-1/2 md:bottom-auto md:-translate-y-1/2"
         >
           <p className="font-[var(--font-display)] text-2xl font-semibold">
             Display paused
@@ -1145,8 +1240,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Unified auto-hiding quiet floating bar */}
-      {isPlaying && (
+      {/* Unified auto-hiding quiet floating bar (bouquet view) */}
+      {activeGift === 'bouquet' && isPlaying && (
         <ControlBar
           visible={barVisible || drawerOpen || memoriesOpen}
           theme={theme}
@@ -1208,6 +1303,7 @@ export default function App() {
             setMemoriesOpen(false);
             setDrawerOpen((v) => !v);
           }}
+          onBackToGifts={handleBackToGifts}
         />
       )}
 
@@ -1227,8 +1323,9 @@ export default function App() {
               backgroundColor: theme.surface,
               borderColor: theme.accentBorder,
               color: theme.textPrimary,
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.45)',
             }}
-            className="fixed bottom-[calc(70px+env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border px-5 text-xs font-medium tracking-wide whitespace-nowrap backdrop-blur-md transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 md:bottom-5 md:h-10 md:backdrop-blur-xl"
+            className="keepsake-fade fixed bottom-[calc(70px+env(safe-area-inset-bottom))] left-1/2 z-20 inline-flex h-11 -translate-x-1/2 cursor-pointer items-center gap-2 rounded-full border px-5 text-xs font-medium tracking-wide whitespace-nowrap backdrop-blur-md transition-transform duration-150 hover:scale-[1.03] md:bottom-5 md:h-10 md:backdrop-blur-xl"
           >
             <Play className="h-3.5 w-3.5" style={{color: theme.accent}} />
             <span>Go through memories</span>
